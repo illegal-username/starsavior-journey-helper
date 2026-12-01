@@ -1,5 +1,21 @@
 # 변경 기록
 
+## 2.2.15 · 2026-12-01
+
+### 한국어
+
+- Android 13 이하 기기에서 DB 업데이트가 실패하던 문제를 수정했습니다.
+- 선택지가 비슷한 이벤트에서 드물게 다른 이벤트의 결과가 표시되던 문제를 줄였습니다.
+- DB 업데이트에 실패하면 선택한 언어의 안내만 표시합니다.
+- 인식을 시작할 때 드물게 앱이 강제 종료되던 문제를 수정했습니다.
+
+### English
+
+- Fixed DB updates failing on devices running Android 13 or earlier.
+- Reduced rare cases where results from a different event with similar choices were shown.
+- When a DB update fails, only a message in your selected language is shown.
+- Fixed a rare crash when starting recognition.
+
 ## 2.2.14 · 2026-10-17
 
 ### 한국어
