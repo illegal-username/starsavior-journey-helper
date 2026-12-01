@@ -3,8 +3,10 @@ package helper.journey.starsavior;
 import org.json.JSONException;
 import org.junit.Test;
 
+import java.time.Instant;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -73,6 +75,20 @@ public class JourneyDatabaseManifestTest {
                 hash,
                 length,
                 List.of());
+    }
+
+    @Test
+    public void acceptsUtcOffsetAndZTimesWithoutTheRuntimeInstantParser() throws Exception {
+        // Published 2026-11 metadata used "+00:00", which Android 8-13 Instant.parse rejects.
+        Instant expected = Instant.ofEpochSecond(1_794_451_152L, 260_862_000L);
+        assertEquals(expected, JourneyDatabaseManifest.parseGeneratedAt("2026-11-12T02:39:12.260862+00:00"));
+        assertEquals(expected, JourneyDatabaseManifest.parseGeneratedAt("2026-11-12T02:39:12.260862Z"));
+        assertEquals(expected, JourneyDatabaseManifest.parseGeneratedAt("2026-11-12T11:39:12.260862+09:00"));
+        JourneyDatabaseManifest.parse(json(HASH, 120, 36)
+                .replace("2026-09-02T00:00:00Z", "2026-11-12T02:39:12.260862+00:00")).validate();
+
+        assertThrows(JSONException.class, () -> JourneyDatabaseManifest.parse(json(HASH, 120, 36)
+                .replace("2026-09-02T00:00:00Z", "2026-11-12T02:39:12")).validate());
     }
 
     private static String json(String hash, int length, int minimumAppVersionCode) {

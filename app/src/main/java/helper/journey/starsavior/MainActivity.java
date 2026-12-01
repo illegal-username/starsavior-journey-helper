@@ -574,7 +574,7 @@ public final class MainActivity extends Activity {
     private String formatDatabaseDate(String generatedAt) {
         String date = generatedAt == null || generatedAt.isEmpty() ? getString(R.string.date_unknown) : generatedAt;
         try {
-            Instant instant = Instant.parse(generatedAt);
+            Instant instant = JourneyDatabaseManifest.parseGeneratedAt(generatedAt);
             date = DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
                     .withLocale(AppLanguage.of(this).locale())
                     .withZone(ZoneId.systemDefault())

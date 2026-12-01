@@ -4,6 +4,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -91,7 +93,7 @@ final class JourneyDatabaseManifest {
         if (upstreamRevision.isEmpty()) throw new JSONException("Empty database source revision.");
         if (generatedAt.isEmpty()) throw new JSONException("Empty database generation time.");
         try {
-            Instant.parse(generatedAt);
+            parseGeneratedAt(generatedAt);
         } catch (RuntimeException error) {
             throw new JSONException("Invalid database generation time.");
         }
@@ -107,6 +109,14 @@ final class JourneyDatabaseManifest {
         if (databaseSchema == 6 && minimumAppVersionCode < 57) {
             throw new JSONException("Raid databases require app versionCode 57 or later.");
         }
+    }
+
+    /**
+     * Instant.parse accepts only a literal "Z" on Android 8-13 (Java 8/11 ISO_INSTANT)
+     * but also "+00:00" on newer releases. ISO_OFFSET_DATE_TIME accepts both everywhere.
+     */
+    static Instant parseGeneratedAt(String value) {
+        return OffsetDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME).toInstant();
     }
 
     void validateV5Contract(GameLanguage requested) throws JSONException {
